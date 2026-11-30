@@ -217,19 +217,34 @@ namespace MazeGame.Maze
                 return Vector3.zero;
             }
 
-            UnityEngine.Random.InitState(seed);
-            int c = 0;
-            while (c < 100)
+            // Sadece yürünebilir oda hücrelerini (RoomCell) topla
+            List<Cell> roomCells = new List<Cell>();
+            for (int i = 0; i < m_maze.Length; i++)
             {
-                int r = UnityEngine.Random.Range(0, m_maze.Length);
-                if (m_maze[r] != null && m_maze[r].GetType() == typeof(RoomCell) && m_maze[r].m_instacedGo != null)
+                if (m_maze[i] != null && m_maze[i].GetType() == typeof(RoomCell))
                 {
-                    return this.m_maze[r].m_instacedGo.transform.position;
+                    roomCells.Add(m_maze[i]);
                 }
-                c++;
             }
-            return Vector3.zero;
+
+            if (roomCells.Count == 0)
+            {
+                UnityEngine.Debug.LogWarning("Maze içinde hiç RoomCell bulunamadı!");
+                return Vector3.zero;
+            }
+
+            int r = UnityEngine.Random.Range(0, roomCells.Count);
+            Cell selected = roomCells[r];
+
+            // Sahne objesi (m_instacedGo) varsa onun pozisyonunu, yoksa grid koordinatını döndür
+            if (selected.m_instacedGo != null)
+            {
+                return selected.m_instacedGo.transform.position;
+            }
+
+            return new Vector3(selected.m_xindex * selected.m_size.x, 0f, selected.m_yindex * selected.m_size.y);
         }
+
 
         private bool FindRoom(int index)
         {

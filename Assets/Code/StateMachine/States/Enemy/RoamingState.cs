@@ -17,39 +17,38 @@ namespace StateMachine.States.Enemy
         public override void UpdateState()
         {
             NavMeshAgent agent = Game.m_enemy?.m_comp?.m_agent;
-
-            // Agent aktif değilse veya henüz bir NavMesh üzerine yerleşmediyse hata vermesini önle
-            if (agent == null || !agent.enabled || !agent.isOnNavMesh)
+            if (agent == null || !agent.enabled)
             {
                 return;
             }
 
+            // 1. Düşman havada/duvarda kaldıysa en yakın mavi NavMesh yüzeyine oturt
+            if (!agent.isOnNavMesh)
+            {
+                if (NavMesh.SamplePosition(agent.transform.position, out NavMeshHit hit, 100f, NavMesh.AllAreas))
+                {
+                    agent.Warp(hit.position);
+                }
+                else
+                {
+                    Debug.LogError("Enemy etrafında mavi NavMesh yüzeyi bulamadı!");
+                    return;
+                }
+            }
+
+            // 2. Yeni hedef seç ve Console'a yazdır
             if (!m_isMoving)
             {
                 Vector3 rpos = Game.m_maze.GetRandomCell(Time.renderedFrameCount);
+                Debug.Log("Enemy hedefi: " + rpos);
                 agent.SetDestination(rpos);
                 m_isMoving = true;
             }
 
-            // Yol henüz hesaplanıyorsa (pathPending) remainingDistance 0 dönebilir, bekle
+            // 3. Hedefe ulaştıysa yeni hedef seçmeye hazırlan
             if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.1f)
             {
                 m_isMoving = false;
-            }
-
-
-            if (agent == null || !agent.enabled || !agent.isOnNavMesh)
-            {
-                Debug.LogWarning("Enemy NavMesh üzerinde DEĞİL! Level sahnesinden Bake al.");
-                return;
-            }
-
-            if (!m_isMoving)
-            {
-                Vector3 rpos = Game.m_maze.GetRandomCell(Time.renderedFrameCount);
-                Debug.Log("Enemy Yeni Hedef: " + rpos);
-                agent.SetDestination(rpos);
-                m_isMoving = true;
             }
 
             Game.m_gameData.m_enemyPosition = agent.transform.position;

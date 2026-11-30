@@ -42,27 +42,54 @@ namespace StateMachine.States
 
                     SceneManager.SetActiveScene(s1);
                     Maze m = Game.m_levelController.m_visualRoot.GetComponentInChildren<Maze>();
+
+                    
                     if (m != null)
                     {
                         Game.m_maze = m;
-                        CellComponent[] comps = Game.m_levelController.m_visualRoot.GetComponentsInChildren<CellComponent>();
-                        Cell[] cells = new Cell[comps.Length];
-                        for (int i = 0; i < comps.Length; i++)
+                        CellComponent[] comps = Game.m_levelController.m_visualRoot.GetComponentsInChildren<CellComponent>(true);
+
+                        if (comps.Length > 0)
                         {
-                            if (comps[i].m_floor)
+                            Cell[] cells = new Cell[comps.Length];
+                            for (int i = 0; i < comps.Length; i++)
                             {
-                                cells[i] = new RoomCell();
+                                if (comps[i].m_floor)
+                                {
+                                    cells[i] = new RoomCell();
+                                }
+                                else
+                                {
+                                    cells[i] = new WallCell();
+                                    MeshRenderer mr = comps[i].gameObject.GetComponentInChildren<MeshRenderer>();
+                                    if (mr != null && mr.sharedMaterial != null)
+                                    {
+                                        mr.sharedMaterial.SetColor("_Color", Settings.CreateInstance().m_color);
+                                    }
+                                }
+                                cells[i].m_instacedGo = comps[i].gameObject;
                             }
-                            else
-                            {
-                                cells[i] = new WallCell();
-                                MeshRenderer mr = comps[i].gameObject.GetComponentInChildren<MeshRenderer>();
-                                mr.sharedMaterial.SetColor("_Color", Settings.CreateInstance().m_color);
-                            }
-                            cells[i].m_instacedGo = comps[i].gameObject;
+                            Game.m_maze.m_maze = cells;
+                            Game.m_maze.m_indiciesCount = cells.Length;
                         }
-                        Game.m_maze.m_maze = cells;
-                        Game.m_maze.m_indiciesCount = cells.Length;
+                        else
+                        {
+                            // Sahnedeki objelerde CellComponent yoksa, Maze altındaki tüm çocuk objelerden zeminleri topla
+                            System.Collections.Generic.List<Cell> fallbackCells = new System.Collections.Generic.List<Cell>();
+                            foreach (Transform child in m.transform)
+                            {
+                                // Adında "Wall" geçmeyen veya yüksekliği duvar olmayan objeleri oda (RoomCell) say
+                                if (!child.name.ToLower().Contains("wall"))
+                                {
+                                    RoomCell rc = new RoomCell();
+                                    rc.m_instacedGo = child.gameObject;
+                                    fallbackCells.Add(rc);
+                                }
+                            }
+                            Game.m_maze.m_maze = fallbackCells.ToArray();
+                            Game.m_maze.m_indiciesCount = fallbackCells.Count;
+                            Debug.Log("Fallback ile yüklenen oda sayısı: " + fallbackCells.Count);
+                        }
                     }
 
                     m_stateMachine.AddParameter("Intro", true);
