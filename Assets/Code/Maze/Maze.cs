@@ -98,7 +98,7 @@ namespace MazeGame.Maze
             ConfigureInstance(m_instacedGo);
             if (this.m_key)
             {
-                GameObject go = GameObject.Instantiate<GameObject>(m_cellData.m_key[0]);
+                GameObject go = GameObject.Instantiate<GameObject>(m_cellData.m_key);
                 ConfigureInstance(go, isKey: true);
             }
             return m_instacedGo;
@@ -212,12 +212,17 @@ namespace MazeGame.Maze
 
         public Vector3 GetRandomCell(int seed)
         {
+            if (m_maze == null || m_maze.Length == 0)
+            {
+                return Vector3.zero;
+            }
+
             UnityEngine.Random.InitState(seed);
             int c = 0;
             while (c < 100)
             {
-                int r = UnityEngine.Random.Range(0, m_indiciesCount);
-                if (m_maze[r].GetType() == typeof(RoomCell))
+                int r = UnityEngine.Random.Range(0, m_maze.Length);
+                if (m_maze[r] != null && m_maze[r].GetType() == typeof(RoomCell) && m_maze[r].m_instacedGo != null)
                 {
                     return this.m_maze[r].m_instacedGo.transform.position;
                 }

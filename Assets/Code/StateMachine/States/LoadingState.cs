@@ -17,25 +17,30 @@ namespace StateMachine.States
         public override void StartState()
         {
             base.StartState();
+            Game.m_dialogueDatabase = new DialogueDatabase();
             SceneManager.LoadSceneAsync("Level", LoadSceneMode.Additive);
+            SceneManager.LoadSceneAsync("Intro", LoadSceneMode.Additive);
         }
 
         public override void UpdateState()
         {
-            Scene s = SceneManager.GetSceneByName("Level");
-            if (s.isLoaded)
+            Scene s1 = SceneManager.GetSceneByName("Level");
+            Scene s2 = SceneManager.GetSceneByName("Intro");
+
+            if (s1.isLoaded && s2.isLoaded)
             {
-                Game.m_levelController = (LevelController)Game.GetController(s);
+                Game.m_levelController = (LevelController)Game.GetController(s1);
+                Game.m_introController = (IntroController)Game.GetController(s2);
                 if (Game.m_levelController != null)
                 {
-                    PlayerComponent pc = GameObject.FindAnyObjectByType<PlayerComponent>();
+                    PlayerComponent pc = GameObject.FindAnyObjectByType<PlayerComponent>(FindObjectsInactive.Include);
                     Game.m_player = new Player(pc);
-                    EnemyComponent ec = GameObject.FindAnyObjectByType<EnemyComponent>();
+                    EnemyComponent ec = GameObject.FindAnyObjectByType<EnemyComponent>(FindObjectsInactive.Include);
                     Game.m_enemy = new MazeGame.Core.Enemy(ec);
                     Game.m_levelController.Deactive();
-                    m_stateMachine.AddParameter("Gameplay", true);
+                    Game.m_introController.Deactive();
 
-                    SceneManager.SetActiveScene(s);
+                    SceneManager.SetActiveScene(s1);
                     Maze m = Game.m_levelController.m_visualRoot.GetComponentInChildren<Maze>();
                     if (m != null)
                     {
@@ -59,6 +64,8 @@ namespace StateMachine.States
                         Game.m_maze.m_maze = cells;
                         Game.m_maze.m_indiciesCount = cells.Length;
                     }
+
+                    m_stateMachine.AddParameter("Intro", true);
                 }
             }
         }

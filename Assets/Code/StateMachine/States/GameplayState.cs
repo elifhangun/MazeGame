@@ -18,6 +18,22 @@ namespace StateMachine.States
             Game.m_levelController.Active();
             Game.m_enemy.m_stateMachine.StartStateMachine();
             Game.m_gameData.m_scene = Game.m_levelController.gameObject.scene;
+
+
+            Game.m_gameData.m_scene = Game.m_levelController.gameObject.scene;
+            if (System.IO.File.Exists(Application.persistentDataPath + "/quicksave.sav"))
+            {
+                Game.m_gameData.LoadData();
+                Game.m_player.m_rb.transform.position = Game.m_gameData.m_playerPosition;
+                Game.m_player.m_rb.transform.rotation = Game.m_gameData.m_playerRotation;
+            }
+            else
+            {
+                // Kayıt dosyası yoksa sahnede ayarladığın başlangıç pozisyonunu kaydet
+                Game.m_gameData.m_playerPosition = Game.m_player.m_rb.transform.position;
+                Game.m_gameData.m_playerRotation = Game.m_player.m_rb.transform.rotation;
+            }
+
             // TODO: Handle this in load save game state.
             Game.m_gameData.LoadData();
             Game.m_player.m_rb.transform.position = Game.m_gameData.m_playerPosition;

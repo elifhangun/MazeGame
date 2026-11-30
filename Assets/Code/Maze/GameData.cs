@@ -45,6 +45,12 @@ namespace MazeGame.Core
         public void LoadData()
         {
             string filePath = Application.persistentDataPath + "/quicksave.sav";
+
+            if (!File.Exists(filePath))
+            {
+                return;
+            }
+
             FileStream fileStream = new FileStream(
                 filePath,
                 FileMode.Open,
