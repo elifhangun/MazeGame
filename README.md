@@ -60,14 +60,18 @@ Some gameplay interactions and mechanics are still being developed.
 
 ## Screenshots
 
+**Intro**
+<img width="1223" height="567" alt="Screenshot_22" src="https://github.com/user-attachments/assets/76ec0c2f-d247-48e0-bf38-efd00ca8c832" />
+
 **Maze Editor**
-<img width="1222" height="570" alt="Screenshot_3" src="https://github.com/user-attachments/assets/2942a799-28ad-4b7e-ae21-25e6e4279573" />
+<img width="1222" height="570" alt="Screenshot_3" src="https://github.com/user-attachments/assets/26834ea3-78cd-443d-b955-d8a4a82c2c7b" />
 
 **Key**
-<img width="1221" height="566" alt="Screenshot_1" src="https://github.com/user-attachments/assets/b7a83fbc-84f6-4675-898f-645620dfaefb" />
+<img width="1221" height="566" alt="Screenshot_1" src="https://github.com/user-attachments/assets/b6d9a5cb-5dc3-4797-8388-b23eefcb6029" />
 
 **Enemy**
-<img width="1219" height="566" alt="Screenshot_2" src="https://github.com/user-attachments/assets/c92a3ec4-701a-470c-9033-a8cb87d5cde5" />
+<img width="1219" height="566" alt="Screenshot_2" src="https://github.com/user-attachments/assets/a5b62bc1-481e-4452-8174-8978fec77f61" />
+
 
 
 
